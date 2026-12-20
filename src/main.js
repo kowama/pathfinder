@@ -3,7 +3,7 @@ import './styles/toolbar.css';
 import './styles/grid.css';
 
 import { GridModel } from './state/gridModel.js';
-import { AppState, APP_STATUS } from './state/appState.js';
+import { AppState, APP_STATUS, THEME } from './state/appState.js';
 import { runAlgorithm } from './algorithms/index.js';
 import { generateMaze } from './mazes/index.js';
 import { Animator } from './engine/animator.js';
@@ -11,11 +11,30 @@ import { CanvasRenderer } from './ui/canvasRenderer.js';
 import { CanvasInput } from './ui/canvasInput.js';
 import { Toolbar } from './ui/toolbar.js';
 
+const THEME_STORAGE_KEY = 'pathfinder-theme';
+
+function loadInitialTheme() {
+  const saved = localStorage.getItem(THEME_STORAGE_KEY);
+  if (saved === THEME.LIGHT || saved === THEME.DARK) return saved;
+
+  return window.matchMedia('(prefers-color-scheme: light)').matches
+    ? THEME.LIGHT
+    : THEME.DARK;
+}
+
+function applyThemeToDocument(theme) {
+  document.documentElement.dataset.theme = theme;
+  localStorage.setItem(THEME_STORAGE_KEY, theme);
+}
+
+const initialTheme = loadInitialTheme();
+applyThemeToDocument(initialTheme);
+
 const container = document.getElementById('canvas-container');
 const canvas = document.getElementById('grid-canvas');
 
 const grid = new GridModel();
-const appState = new AppState();
+const appState = new AppState({ initialTheme });
 
 let renderer;
 let animator;
@@ -122,13 +141,20 @@ new Toolbar({
   onClearPath: clearPath,
   onClearBoard: clearBoard,
   onSelectMaze: runMazeGeneration,
+  onToggleTheme: () => appState.toggleTheme(),
 });
 
-appState.subscribe((_, changedKey) => {
+appState.subscribe((state, changedKey) => {
   if (changedKey === 'hoveredCell') {
     renderer.requestRender();
   }
-  if (changedKey === 'algorithm' && appState.isFinished()) {
-    runVisualization({ instant: true });
+
+  if (changedKey === 'algorithm') {
+    clearPath();
+  }
+
+  if (changedKey === 'theme') {
+    applyThemeToDocument(state.theme);
+    renderer.refreshTheme();
   }
 });

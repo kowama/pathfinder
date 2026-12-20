@@ -219,3 +219,35 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.btn--play,
+.btn--icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.btn--play {
+  width: 44px;
+  border-radius: 999px;
+}
+
+.btn--play svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+
+.btn--icon {
+  width: 32px;
+}
+
+.btn--icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.btn--danger {
+  color: #ffffff;
+}

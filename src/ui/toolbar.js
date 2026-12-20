@@ -1,5 +1,31 @@
 import { getAlgorithmList } from '../algorithms/index.js';
 import { getMazeList } from '../mazes/index.js';
+import { THEME } from '../state/appState.js';
+
+const ICON_PLAY = `
+  <svg viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M4.2 2.4a.8.8 0 0 1 1.22-.68l8.4 5.6a.8.8 0 0 1 0 1.36l-8.4 5.6A.8.8 0 0 1 4.2 13.6V2.4Z" />
+  </svg>
+`;
+
+const ICON_STOP = `
+  <svg viewBox="0 0 16 16" aria-hidden="true">
+    <rect x="3" y="3" width="10" height="10" rx="2" />
+  </svg>
+`;
+
+const ICON_SUN = `
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+  </svg>
+`;
+
+const ICON_MOON = `
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+  </svg>
+`;
 
 export class Toolbar {
   #appState;
@@ -13,6 +39,7 @@ export class Toolbar {
     onClearPath,
     onClearBoard,
     onSelectMaze = null,
+    onToggleTheme = null,
   }) {
     this.#appState = appState;
     this.#hasMazeHandler = Boolean(onSelectMaze);
@@ -24,6 +51,7 @@ export class Toolbar {
       visualizeBtn: document.getElementById('btn-visualize'),
       clearPathBtn: document.getElementById('btn-clear-path'),
       clearBoardBtn: document.getElementById('btn-clear-board'),
+      themeBtn: document.getElementById('btn-theme'),
       statVisited: document.getElementById('stat-visited'),
       statLength: document.getElementById('stat-length'),
       statTime: document.getElementById('stat-time'),
@@ -37,9 +65,11 @@ export class Toolbar {
       onClearPath,
       onClearBoard,
       onSelectMaze,
+      onToggleTheme,
     });
 
     this.#syncControls();
+    this.#syncTheme();
     this.#syncStats();
 
     this.#appState.subscribe((_, changedKey) => {
@@ -50,6 +80,9 @@ export class Toolbar {
         changedKey === 'speed'
       ) {
         this.#syncControls();
+      }
+      if (changedKey === 'theme') {
+        this.#syncTheme();
       }
       if (changedKey === 'stats') {
         this.#syncStats();
@@ -91,6 +124,7 @@ export class Toolbar {
     onClearPath,
     onClearBoard,
     onSelectMaze,
+    onToggleTheme,
   }) {
     this.#els.algorithmSelect.addEventListener('change', (e) => {
       this.#appState.setAlgorithm(e.target.value);
@@ -123,6 +157,10 @@ export class Toolbar {
       onClearBoard?.();
     });
 
+    this.#els.themeBtn.addEventListener('click', () => {
+      onToggleTheme?.();
+    });
+
     if (onSelectMaze) {
       this.#els.mazeSelect.addEventListener('change', (e) => {
         const mazeId = e.target.value;
@@ -146,9 +184,21 @@ export class Toolbar {
       btn.disabled = running;
     }
 
-    this.#els.visualizeBtn.textContent = running ? 'Stop' : 'Visualize';
+    const label = running ? 'Stop' : 'Visualize';
+    this.#els.visualizeBtn.innerHTML = running ? ICON_STOP : ICON_PLAY;
+    this.#els.visualizeBtn.setAttribute('aria-label', label);
+    this.#els.visualizeBtn.title = label;
     this.#els.visualizeBtn.classList.toggle('btn--primary', !running);
     this.#els.visualizeBtn.classList.toggle('btn--danger', running);
+  }
+
+  #syncTheme() {
+    const isDark = this.#appState.theme === THEME.DARK;
+    const label = isDark ? 'Switch to light theme' : 'Switch to dark theme';
+
+    this.#els.themeBtn.innerHTML = isDark ? ICON_SUN : ICON_MOON;
+    this.#els.themeBtn.setAttribute('aria-label', label);
+    this.#els.themeBtn.title = label;
   }
 
   #syncStats() {

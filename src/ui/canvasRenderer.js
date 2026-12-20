@@ -11,19 +11,21 @@ function readThemePalette() {
 
   return {
     bgGrid: token('--bg-grid', '#0b1220'),
-    gridLine: 'rgba(148, 163, 184, 0.14)',
+    gridLine: token('--grid-line', 'rgba(148, 163, 184, 0.14)'),
     wall: token('--node-wall', '#475569'),
     weight: token('--node-weight', '#a855f7'),
-    weightTint: 'rgba(168, 85, 247, 0.22)',
+    weightTint: token('--node-weight-tint', 'rgba(168, 85, 247, 0.22)'),
     visited: token('--node-visited', '#0284c7'),
     path: token('--node-path', '#facc15'),
     start: token('--node-start', '#22c55e'),
     end: token('--node-end', '#ef4444'),
-    iconInk: token('--bg-app', '#0f172a'),
-    hoverFill: 'rgba(248, 250, 252, 0.12)',
-    hoverStroke: 'rgba(248, 250, 252, 0.45)',
+    iconInk: token('--node-icon-ink', '#0f172a'),
+    weightOnPath: token('--node-weight-on-path', '#0f172a'),
+    hoverFill: token('--hover-fill', 'rgba(248, 250, 252, 0.12)'),
+    hoverStroke: token('--hover-stroke', 'rgba(248, 250, 252, 0.45)'),
   };
 }
+
 
 export class CanvasRenderer {
   #canvas;
@@ -203,7 +205,8 @@ export class CanvasRenderer {
     ctx.lineTo(cx - r, cy);
     ctx.closePath();
 
-    ctx.fillStyle = onPath ? this.#palette.iconInk : this.#palette.weight;
+    ctx.fillStyle = onPath ? this.#palette.weightOnPath : this.#palette.weight;
+
     ctx.fill();
   }
 
@@ -284,6 +287,12 @@ export class CanvasRenderer {
     ctx.lineWidth = 1;
     ctx.strokeRect(x + 0.5, y + 0.5, size - 1, size - 1);
   }
+
+  refreshTheme() {
+    this.#palette = readThemePalette();
+    this.requestRender();
+  }
+
 
   destroy() {
     this.#resizeObserver.disconnect();

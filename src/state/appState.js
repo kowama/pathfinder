@@ -23,11 +23,12 @@ const INITIAL_STATS = Object.freeze({
 });
 
 export class AppState {
-  constructor() {
+  constructor({ initialTheme = THEME.DARK } = {}) {
     this.algorithm = 'bfs';
     this.speed = SPEED_PRESET.MEDIUM;
     this.tool = DRAW_TOOL.WALL;
     this.status = APP_STATUS.IDLE;
+    this.theme = initialTheme;
     this.stats = { ...INITIAL_STATS };
     this.hoveredCell = null; // { row, col } | null
 
@@ -46,6 +47,17 @@ export class AppState {
       listener(this, changedKey);
     }
   }
+  
+  setTheme(theme) {
+    if (this.theme === theme) return;
+    this.theme = theme;
+    this.#notify('theme');
+  }
+
+  toggleTheme() {
+    this.setTheme(this.theme === THEME.DARK ? THEME.LIGHT : THEME.DARK);
+  }
+
 
   isRunning() {
     return this.status === APP_STATUS.RUNNING;
@@ -98,3 +110,8 @@ export class AppState {
     this.#notify('hoveredCell');
   }
 }
+
+export const THEME = Object.freeze({
+  DARK: 'dark',
+  LIGHT: 'light',
+});
