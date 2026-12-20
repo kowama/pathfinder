@@ -1,8 +1,10 @@
 import { getAlgorithmList } from '../algorithms/index.js';
+import { getMazeList } from '../mazes/index.js';
 
 export class Toolbar {
   #appState;
   #els;
+  #hasMazeHandler;
 
   constructor({
     appState,
@@ -13,6 +15,7 @@ export class Toolbar {
     onSelectMaze = null,
   }) {
     this.#appState = appState;
+    this.#hasMazeHandler = Boolean(onSelectMaze);
     this.#els = {
       algorithmSelect: document.getElementById('algorithm-select'),
       mazeSelect: document.getElementById('maze-select'),
@@ -27,6 +30,7 @@ export class Toolbar {
     };
 
     this.#populateAlgorithms();
+    this.#populateMazes();
     this.#bindEvents({
       onVisualize,
       onStop,
@@ -35,7 +39,6 @@ export class Toolbar {
       onSelectMaze,
     });
 
-    // Synchronisation initiale avec l'état courant
     this.#syncControls();
     this.#syncStats();
 
@@ -67,6 +70,19 @@ export class Toolbar {
     }
 
     select.value = this.#appState.algorithm;
+  }
+
+  #populateMazes() {
+    const mazes = getMazeList();
+    const select = this.#els.mazeSelect;
+    select.innerHTML = '<option value="">Select Maze…</option>';
+
+    for (const maze of mazes) {
+      const option = document.createElement('option');
+      option.value = maze.id;
+      option.textContent = maze.name;
+      select.appendChild(option);
+    }
   }
 
   #bindEvents({
@@ -107,11 +123,7 @@ export class Toolbar {
       onClearBoard?.();
     });
 
-    // Le sélecteur de labyrinthes sera branché à l'étape 7
-    if (!onSelectMaze) {
-      this.#els.mazeSelect.disabled = true;
-      this.#els.mazeSelect.title = 'Available in Step 7';
-    } else {
+    if (onSelectMaze) {
       this.#els.mazeSelect.addEventListener('change', (e) => {
         const mazeId = e.target.value;
         if (!mazeId) return;
@@ -126,6 +138,7 @@ export class Toolbar {
 
     this.#els.algorithmSelect.value = this.#appState.algorithm;
     this.#els.algorithmSelect.disabled = running;
+    this.#els.mazeSelect.disabled = running || !this.#hasMazeHandler;
     this.#els.speedSelect.value = this.#appState.speed;
 
     for (const btn of this.#els.toolButtons) {

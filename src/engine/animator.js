@@ -2,13 +2,13 @@ import { SPEED_PRESET } from '../state/appState.js';
 
 // Cadence en cellules par seconde (indépendante du taux de rafraîchissement écran)
 const SPEED_CONFIG = {
-  [SPEED_PRESET.SLOW]: { visitedPerSec: 45, pathPerSec: 18 },
-  [SPEED_PRESET.MEDIUM]: { visitedPerSec: 200, pathPerSec: 45 },
-  [SPEED_PRESET.FAST]: { visitedPerSec: 650, pathPerSec: 110 },
+  [SPEED_PRESET.SLOW]: { visitedPerSec: 45, pathPerSec: 18, wallsPerSec: 120 },
+  [SPEED_PRESET.MEDIUM]: { visitedPerSec: 200, pathPerSec: 45, wallsPerSec: 360 },
+  [SPEED_PRESET.FAST]: { visitedPerSec: 650, pathPerSec: 110, wallsPerSec: 900 },
 };
 
 const POP_DURATION_MS = 160;
-const MAX_DELTA_MS = 50; // Évite un saut brutal si l'onglet perd le focus
+const MAX_DELTA_MS = 50;
 
 function easeOutCubic(t) {
   return 1 - Math.pow(1 - t, 3);
@@ -28,7 +28,6 @@ export class Animator {
     this.#renderer = renderer;
   }
 
-  /** Annule toute animation en cours et nettoie les échelles temporaires. */
   cancel() {
     if (this.#rafId !== null) {
       cancelAnimationFrame(this.#rafId);
@@ -38,7 +37,6 @@ export class Animator {
     this.#renderer.cellScales.clear();
   }
 
-  /** Applique immédiatement le résultat complet sans animation (mode Instant / recalcul). */
   applyInstant({ visitedOrder, shortestPath }) {
     this.cancel();
 
@@ -52,7 +50,16 @@ export class Animator {
     this.#renderer.requestRender();
   }
 
-  /** Joue la séquence d'exploration puis le tracé du plus court chemin. */
+  applyWallsInstant(wallOrder) {
+    this.cancel();
+
+    for (const { row, col } of wallOrder) {
+      this.#grid.setWall(row, col, true);
+    }
+
+    this.#renderer.requestRender();
+  }
+
   playSearch({ visitedOrder, shortestPath, onComplete = null }) {
     this.cancel();
 
@@ -68,7 +75,6 @@ export class Animator {
     let lastTime = performance.now();
 
     const step = (now) => {
-      // Si l'utilisateur bascule sur "Instant" pendant l'animation
       if (this.#appState.speed === SPEED_PRESET.INSTANT) {
         this.applyInstant({ visitedOrder, shortestPath });
         onComplete?.();
@@ -117,6 +123,58 @@ export class Animator {
       this.#renderer.render();
 
       if (phase === 'settling' && this.#activePopups.size === 0) {
+        this.#rafId = null;
+        onComplete?.();
+        return;
+      }
+
+      this.#rafId = requestAnimationFrame(step);
+    };
+
+    this.#rafId = requestAnimationFrame(step);
+  }
+
+  playWalls({ wallOrder, onComplete = null }) {
+    this.cancel();
+
+    if (this.#appState.speed === SPEED_PRESET.INSTANT) {
+      this.applyWallsInstant(wallOrder);
+      onComplete?.();
+      return;
+    }
+
+    let cursor = 0;
+    let budget = 0;
+    let lastTime = performance.now();
+
+    const step = (now) => {
+      if (this.#appState.speed === SPEED_PRESET.INSTANT) {
+        this.applyWallsInstant(wallOrder);
+        onComplete?.();
+        return;
+      }
+
+      const deltaMs = Math.min(now - lastTime, MAX_DELTA_MS);
+      lastTime = now;
+
+      const rates =
+        SPEED_CONFIG[this.#appState.speed] ?? SPEED_CONFIG[SPEED_PRESET.MEDIUM];
+
+      budget += (rates.wallsPerSec * deltaMs) / 1000;
+      const count = Math.floor(budget);
+      budget -= count;
+
+      for (let i = 0; i < count && cursor < wallOrder.length; i++) {
+        const { row, col } = wallOrder[cursor++];
+        if (this.#grid.setWall(row, col, true)) {
+          this.#startPopup(row, col, now);
+        }
+      }
+
+      this.#updatePopups(now);
+      this.#renderer.render();
+
+      if (cursor >= wallOrder.length && this.#activePopups.size === 0) {
         this.#rafId = null;
         onComplete?.();
         return;

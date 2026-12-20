@@ -5,6 +5,7 @@ import './styles/grid.css';
 import { GridModel } from './state/gridModel.js';
 import { AppState, APP_STATUS } from './state/appState.js';
 import { runAlgorithm } from './algorithms/index.js';
+import { generateMaze } from './mazes/index.js';
 import { Animator } from './engine/animator.js';
 import { CanvasRenderer } from './ui/canvasRenderer.js';
 import { CanvasInput } from './ui/canvasInput.js';
@@ -64,6 +65,23 @@ function runVisualization({ instant = false } = {}) {
   });
 }
 
+function runMazeGeneration(mazeId) {
+  animator.cancel();
+  grid.clearBoard();
+  appState.resetStats();
+  renderer.render();
+
+  const wallOrder = generateMaze(mazeId, grid);
+
+  appState.setStatus(APP_STATUS.RUNNING);
+  animator.playWalls({
+    wallOrder,
+    onComplete: () => {
+      appState.setStatus(APP_STATUS.IDLE);
+    },
+  });
+}
+
 function handleBoardEdited() {
   if (appState.isFinished()) {
     runVisualization({ instant: true });
@@ -103,13 +121,13 @@ new Toolbar({
   onStop: stopVisualization,
   onClearPath: clearPath,
   onClearBoard: clearBoard,
+  onSelectMaze: runMazeGeneration,
 });
 
 appState.subscribe((_, changedKey) => {
   if (changedKey === 'hoveredCell') {
     renderer.requestRender();
   }
-  // Recalcule immédiatement si on change d'algorithme alors qu'un résultat est affiché
   if (changedKey === 'algorithm' && appState.isFinished()) {
     runVisualization({ instant: true });
   }

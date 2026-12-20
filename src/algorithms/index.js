@@ -1,4 +1,8 @@
 import { bfs } from './bfs.js';
+import { dijkstra } from './dijkstra.js';
+import { aStar } from './aStar.js';
+import { greedyBestFirst } from './greedy.js';
+import { dfs } from './dfs.js';
 
 const ALGORITHMS = {
   bfs: {
@@ -6,6 +10,30 @@ const ALGORITHMS = {
     name: 'Breadth-First Search (BFS)',
     weighted: false,
     run: bfs,
+  },
+  dijkstra: {
+    id: 'dijkstra',
+    name: "Dijkstra's Algorithm",
+    weighted: true,
+    run: dijkstra,
+  },
+  astar: {
+    id: 'astar',
+    name: 'A* Search',
+    weighted: true,
+    run: aStar,
+  },
+  greedy: {
+    id: 'greedy',
+    name: 'Greedy Best-First',
+    weighted: false,
+    run: greedyBestFirst,
+  },
+  dfs: {
+    id: 'dfs',
+    name: 'Depth-First Search (DFS)',
+    weighted: false,
+    run: dfs,
   },
 };
 
