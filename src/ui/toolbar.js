@@ -1,6 +1,7 @@
 import { getAlgorithmList } from '../algorithms/index.js';
 import { getMazeList } from '../mazes/index.js';
 import { THEME } from '../state/appState.js';
+import { translate } from '../i18n/translations.js';
 
 const ICON_PLAY = `
   <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -40,6 +41,7 @@ export class Toolbar {
     onClearBoard,
     onSelectMaze = null,
     onToggleTheme = null,
+    onToggleLocale = null,
   }) {
     this.#appState = appState;
     this.#hasMazeHandler = Boolean(onSelectMaze);
@@ -51,14 +53,13 @@ export class Toolbar {
       visualizeBtn: document.getElementById('btn-visualize'),
       clearPathBtn: document.getElementById('btn-clear-path'),
       clearBoardBtn: document.getElementById('btn-clear-board'),
+      langBtn: document.getElementById('btn-lang'),
       themeBtn: document.getElementById('btn-theme'),
       statVisited: document.getElementById('stat-visited'),
       statLength: document.getElementById('stat-length'),
       statTime: document.getElementById('stat-time'),
     };
 
-    this.#populateAlgorithms();
-    this.#populateMazes();
     this.#bindEvents({
       onVisualize,
       onStop,
@@ -66,11 +67,10 @@ export class Toolbar {
       onClearBoard,
       onSelectMaze,
       onToggleTheme,
+      onToggleLocale,
     });
 
-    this.#syncControls();
-    this.#syncTheme();
-    this.#syncStats();
+    this.#syncLocale();
 
     this.#appState.subscribe((_, changedKey) => {
       if (
@@ -87,7 +87,14 @@ export class Toolbar {
       if (changedKey === 'stats') {
         this.#syncStats();
       }
+      if (changedKey === 'locale') {
+        this.#syncLocale();
+      }
     });
+  }
+
+  #t(key, fallback) {
+    return translate(this.#appState.locale, key, fallback);
   }
 
   #populateAlgorithms() {
@@ -98,7 +105,7 @@ export class Toolbar {
     for (const algo of algorithms) {
       const option = document.createElement('option');
       option.value = algo.id;
-      option.textContent = algo.name;
+      option.textContent = this.#t(`algorithms.${algo.id}`, algo.name);
       select.appendChild(option);
     }
 
@@ -108,13 +115,23 @@ export class Toolbar {
   #populateMazes() {
     const mazes = getMazeList();
     const select = this.#els.mazeSelect;
-    select.innerHTML = '<option value="">Select Maze…</option>';
+    const placeholder = this.#t('controls.mazePlaceholder');
+    select.innerHTML = `<option value="">${placeholder}</option>`;
 
     for (const maze of mazes) {
       const option = document.createElement('option');
       option.value = maze.id;
-      option.textContent = maze.name;
+      option.textContent = this.#t(`mazes.${maze.id}`, maze.name);
       select.appendChild(option);
+    }
+  }
+
+  #applyStaticTranslations() {
+    for (const el of document.querySelectorAll('[data-i18n]')) {
+      el.textContent = this.#t(el.dataset.i18n);
+    }
+    for (const el of document.querySelectorAll('[data-i18n-aria]')) {
+      el.setAttribute('aria-label', this.#t(el.dataset.i18nAria));
     }
   }
 
@@ -125,6 +142,7 @@ export class Toolbar {
     onClearBoard,
     onSelectMaze,
     onToggleTheme,
+    onToggleLocale,
   }) {
     this.#els.algorithmSelect.addEventListener('change', (e) => {
       this.#appState.setAlgorithm(e.target.value);
@@ -157,6 +175,10 @@ export class Toolbar {
       onClearBoard?.();
     });
 
+    this.#els.langBtn.addEventListener('click', () => {
+      onToggleLocale?.();
+    });
+
     this.#els.themeBtn.addEventListener('click', () => {
       onToggleTheme?.();
     });
@@ -169,6 +191,21 @@ export class Toolbar {
         e.target.value = '';
       });
     }
+  }
+
+  #syncLocale() {
+    this.#applyStaticTranslations();
+    this.#populateAlgorithms();
+    this.#populateMazes();
+
+    const switchLabel = this.#t('actions.switchLocale');
+    this.#els.langBtn.textContent = this.#appState.locale.toUpperCase();
+    this.#els.langBtn.setAttribute('aria-label', switchLabel);
+    this.#els.langBtn.title = switchLabel;
+
+    this.#syncControls();
+    this.#syncTheme();
+    this.#syncStats();
   }
 
   #syncControls() {
@@ -184,8 +221,12 @@ export class Toolbar {
       btn.disabled = running;
     }
 
-    const label = running ? 'Stop' : 'Visualize';
-    this.#els.visualizeBtn.innerHTML = running ? ICON_STOP : ICON_PLAY;
+    const label = running
+      ? this.#t('actions.stop')
+      : this.#t('actions.visualize');
+    const icon = running ? ICON_STOP : ICON_PLAY;
+
+    this.#els.visualizeBtn.innerHTML = `${icon}<span>${label}</span>`;
     this.#els.visualizeBtn.setAttribute('aria-label', label);
     this.#els.visualizeBtn.title = label;
     this.#els.visualizeBtn.classList.toggle('btn--primary', !running);
@@ -194,7 +235,9 @@ export class Toolbar {
 
   #syncTheme() {
     const isDark = this.#appState.theme === THEME.DARK;
-    const label = isDark ? 'Switch to light theme' : 'Switch to dark theme';
+    const label = isDark
+      ? this.#t('actions.switchToLight')
+      : this.#t('actions.switchToDark');
 
     this.#els.themeBtn.innerHTML = isDark ? ICON_SUN : ICON_MOON;
     this.#els.themeBtn.setAttribute('aria-label', label);
@@ -206,7 +249,7 @@ export class Toolbar {
 
     this.#els.statVisited.textContent = String(visited);
     this.#els.statLength.textContent =
-      pathCost === null ? 'No path' : String(pathCost);
+      pathCost === null ? this.#t('stats.noPath') : String(pathCost);
     this.#els.statTime.textContent = `${computeTimeMs.toFixed(2)} ms`;
   }
 }

@@ -12,110 +12,112 @@
   <div id="app" class="app">
     <header class="toolbar">
       <div class="toolbar__brand">
-        <span class="toolbar__logo" aria-hidden="true"></span>
+        <img src="./favicon.svg" alt="" class="toolbar__logo" width="24" height="24" />
         <h1 class="toolbar__title">Pathfinder</h1>
       </div>
-
       <div class="toolbar__controls">
         <label class="control">
-          <span class="control__label">Algorithm</span>
-          <select id="algorithm-select" class="control__select">
-            <option value="bfs">Breadth-First Search (BFS)</option>
-            <option value="dijkstra">Dijkstra's Algorithm</option>
-            <option value="astar">A* Search</option>
-            <option value="greedy">Greedy Best-First</option>
-            <option value="dfs">Depth-First Search (DFS)</option>
-          </select>
+          <span class="control__label" data-i18n="controls.algorithm">
+            Algorithm
+          </span>
+          <select id="algorithm-select" class="control__select"></select>
         </label>
 
         <label class="control">
-          <span class="control__label">Maze</span>
-          <select id="maze-select" class="control__select">
-            <option value="">Select Maze…</option>
-            <option value="recursive-division">Recursive Division</option>
-            <option value="random-noise">Random Noise</option>
-          </select>
+          <span class="control__label" data-i18n="controls.maze">Maze</span>
+          <select id="maze-select" class="control__select"></select>
         </label>
 
         <div class="control">
-          <span class="control__label">Draw</span>
-          <div class="tool-toggle" role="group" aria-label="Drawing tool">
-            <button type="button" class="tool-toggle__btn is-active" data-tool="wall">
+          <span class="control__label" data-i18n="controls.draw">Draw</span>
+          <div class="tool-toggle" role="group" data-i18n-aria="controls.drawGroupAria" aria-label="Drawing tool">
+            <button type="button" class="tool-toggle__btn is-active" data-tool="wall" data-i18n="controls.wall">
               Wall
             </button>
-            <button type="button" class="tool-toggle__btn" data-tool="weight">
+            <button type="button" class="tool-toggle__btn" data-tool="weight" data-i18n="controls.weight">
               Weight
             </button>
           </div>
         </div>
 
         <label class="control">
-          <span class="control__label">Speed</span>
+          <span class="control__label" data-i18n="controls.speed">Speed</span>
           <select id="speed-select" class="control__select">
-            <option value="fast">Fast</option>
-            <option value="medium" selected>Medium</option>
-            <option value="slow">Slow</option>
-            <option value="instant">Instant</option>
+            <option value="fast" data-i18n="controls.speedFast">Fast</option>
+            <option value="medium" selected data-i18n="controls.speedMedium">
+              Medium
+            </option>
+            <option value="slow" data-i18n="controls.speedSlow">Slow</option>
+            <option value="instant" data-i18n="controls.speedInstant">
+              Instant
+            </option>
           </select>
         </label>
       </div>
+
       <div class="toolbar__actions">
-        <button id="btn-visualize" type="button" class="btn btn--primary btn--play" aria-label="Visualize"
-          title="Visualize"></button>
-        <button id="btn-clear-path" type="button" class="btn btn--secondary">
+        <button id="btn-visualize" type="button" class="btn btn--primary btn--play"></button>
+        <button id="btn-clear-path" type="button" class="btn btn--secondary" data-i18n="actions.clearPath">
           Clear Path
         </button>
-        <button id="btn-clear-board" type="button" class="btn btn--secondary">
+        <button id="btn-clear-board" type="button" class="btn btn--secondary" data-i18n="actions.clearBoard">
           Clear Board
+        </button>
+        <button id="btn-lang" type="button" class="btn btn--secondary btn--lang" aria-label="Passer en français"
+          title="Passer en français">
+          EN
         </button>
         <button id="btn-theme" type="button" class="btn btn--secondary btn--icon" aria-label="Switch to light theme"
           title="Switch to light theme"></button>
       </div>
     </header>
 
-    <section class="info-bar" aria-label="Legend and run statistics">
+    <section class="info-bar" data-i18n-aria="legend.sectionAria" aria-label="Legend and run statistics">
       <ul class="legend">
         <li class="legend__item">
           <span class="legend__swatch legend__swatch--start"></span>
-          Start
+          <span data-i18n="legend.start">Start</span>
         </li>
         <li class="legend__item">
           <span class="legend__swatch legend__swatch--end"></span>
-          End
+          <span data-i18n="legend.end">End</span>
         </li>
         <li class="legend__item">
           <span class="legend__swatch legend__swatch--wall"></span>
-          Wall
+          <span data-i18n="legend.wall">Wall</span>
         </li>
         <li class="legend__item">
           <span class="legend__swatch legend__swatch--weight"></span>
-          Weight
+          <span data-i18n="legend.weight">Weight</span>
         </li>
         <li class="legend__item">
           <span class="legend__swatch legend__swatch--visited"></span>
-          Visited
+          <span data-i18n="legend.visited">Visited</span>
         </li>
         <li class="legend__item">
           <span class="legend__swatch legend__swatch--path"></span>
-          Shortest Path
+          <span data-i18n="legend.path">Shortest Path</span>
         </li>
       </ul>
 
       <div class="stats" aria-live="polite">
         <span class="stats__item">
-          Visited: <strong id="stat-visited">0</strong>
+          <span data-i18n="stats.visited">Visited:</span>
+          <strong id="stat-visited">0</strong>
         </span>
         <span class="stats__item">
-          Path Cost: <strong id="stat-length">0</strong>
+          <span data-i18n="stats.pathCost">Path Cost:</span>
+          <strong id="stat-length">0</strong>
         </span>
         <span class="stats__item">
-          Compute: <strong id="stat-time">0.0 ms</strong>
+          <span data-i18n="stats.compute">Compute:</span>
+          <strong id="stat-time">0.0 ms</strong>
         </span>
       </div>
     </section>
 
     <main id="canvas-container" class="canvas-container">
-      <canvas id="grid-canvas" aria-label="Interactive pathfinding grid"></canvas>
+      <canvas id="grid-canvas" data-i18n-aria="legend.canvasAria" aria-label="Interactive pathfinding grid"></canvas>
     </main>
   </div>
 
