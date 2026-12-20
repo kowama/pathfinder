@@ -204,3 +204,18 @@
   color: var(--text-primary);
   font-weight: 600;
 }
+
+.btn--danger {
+  background-color: var(--node-end);
+  color: var(--text-primary);
+}
+
+.btn--danger:hover:not(:disabled) {
+  background-color: #dc2626;
+}
+
+.control__select:disabled,
+.tool-toggle__btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

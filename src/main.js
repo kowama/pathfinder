@@ -3,23 +3,89 @@ import './styles/toolbar.css';
 import './styles/grid.css';
 
 import { GridModel } from './state/gridModel.js';
-import { AppState } from './state/appState.js';
+import { AppState, APP_STATUS } from './state/appState.js';
+import { runAlgorithm } from './algorithms/index.js';
+import { Animator } from './engine/animator.js';
 import { CanvasRenderer } from './ui/canvasRenderer.js';
 import { CanvasInput } from './ui/canvasInput.js';
+import { Toolbar } from './ui/toolbar.js';
 
 const container = document.getElementById('canvas-container');
 const canvas = document.getElementById('grid-canvas');
-const toolButtons = document.querySelectorAll('.tool-toggle__btn');
-const clearBoardBtn = document.getElementById('btn-clear-board');
 
 const grid = new GridModel();
 const appState = new AppState();
 
-const renderer = new CanvasRenderer({
+let renderer;
+let animator;
+
+function clearPath() {
+  animator.cancel();
+  grid.resetPath();
+  appState.resetStats();
+  appState.setStatus(APP_STATUS.IDLE);
+  renderer.requestRender();
+}
+
+function clearBoard() {
+  animator.cancel();
+  grid.clearBoard();
+  appState.resetStats();
+  appState.setStatus(APP_STATUS.IDLE);
+  renderer.requestRender();
+}
+
+function stopVisualization() {
+  animator.cancel();
+  appState.setStatus(APP_STATUS.IDLE);
+  renderer.requestRender();
+}
+
+function runVisualization({ instant = false } = {}) {
+  animator.cancel();
+  grid.resetPath();
+
+  const result = runAlgorithm(appState.algorithm, grid);
+  appState.setStats(result.stats);
+
+  if (instant) {
+    animator.applyInstant(result);
+    appState.setStatus(APP_STATUS.FINISHED);
+    return;
+  }
+
+  appState.setStatus(APP_STATUS.RUNNING);
+  animator.playSearch({
+    visitedOrder: result.visitedOrder,
+    shortestPath: result.shortestPath,
+    onComplete: () => {
+      appState.setStatus(APP_STATUS.FINISHED);
+    },
+  });
+}
+
+function handleBoardEdited() {
+  if (appState.isFinished()) {
+    runVisualization({ instant: true });
+  }
+}
+
+renderer = new CanvasRenderer({
   canvas,
   container,
   grid,
   appState,
+  onResize: () => {
+    if (animator) {
+      clearPath();
+    }
+  },
+});
+
+animator = new Animator({
+  grid,
+  appState,
+  renderer,
 });
 
 new CanvasInput({
@@ -27,31 +93,24 @@ new CanvasInput({
   grid,
   appState,
   renderer,
+  onEndpointMoved: handleBoardEdited,
+  onTerrainEdited: handleBoardEdited,
 });
 
-// Sélecteur Wall / Weight
-for (const btn of toolButtons) {
-  btn.addEventListener('click', () => {
-    if (appState.isRunning()) return;
-    appState.setTool(btn.dataset.tool);
-  });
-}
-
-// Effacer tout le plateau
-clearBoardBtn.addEventListener('click', () => {
-  if (appState.isRunning()) return;
-  grid.clearBoard();
-  renderer.requestRender();
+new Toolbar({
+  appState,
+  onVisualize: () => runVisualization({ instant: false }),
+  onStop: stopVisualization,
+  onClearPath: clearPath,
+  onClearBoard: clearBoard,
 });
 
-appState.subscribe((state, changedKey) => {
+appState.subscribe((_, changedKey) => {
   if (changedKey === 'hoveredCell') {
     renderer.requestRender();
   }
-
-  if (changedKey === 'tool') {
-    for (const btn of toolButtons) {
-      btn.classList.toggle('is-active', btn.dataset.tool === state.tool);
-    }
+  // Recalcule immédiatement si on change d'algorithme alors qu'un résultat est affiché
+  if (changedKey === 'algorithm' && appState.isFinished()) {
+    runVisualization({ instant: true });
   }
 });
