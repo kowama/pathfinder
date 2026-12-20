@@ -2,39 +2,44 @@
 
 An interactive pathfinding algorithm visualizer built with **Vanilla JavaScript**, **HTML5 Canvas**, and **Vite**.
 
-## Features (Planned & In Progress)
+**Live Demo:** [kowama.github.io/pathfinder](https://kowama.github.io/pathfinder/)
 
-- **Algorithms:** Breadth-First Search (BFS), Depth-First Search (DFS), Dijkstra's Algorithm, A\* Search, and Greedy Best-First Search
-- **Interactive Canvas Grid:** HiDPI-ready HTML5 Canvas with click-and-drag wall drawing, weighted terrain, and draggable Start/End nodes
-- **Maze Generation:** Procedural wall patterns (Recursive Division, Random Noise)
-- **Live Controls:** Adjustable animation speed, instant recalculation on node drag, and execution stats
+## Features
 
-## Architecture
+- **12 Pathfinding Algorithms**
+  - **Weighted:** Dijkstra, A\*, Bidirectional Dijkstra, Bidirectional A\*, Weighted A\*, Bellman-Ford (SPFA)
+  - **Unweighted:** BFS, Bidirectional BFS, Greedy Best-First, Bidirectional Greedy, Beam Search, DFS
+- **Interactive HiDPI Canvas:** Smooth click-and-drag wall/weight drawing (Bresenham interpolation), right-click erasing, draggable Start/End nodes, and live recalculation
+- **Maze Generators:** Animated Recursive Division and Random Noise
+- **Controls & UI:** Adjustable speeds (Slow, Medium, Fast, Instant), real-time stats, Light/Dark theme toggle, and bilingual **EN / FR** support
 
-The codebase separates graph algorithms and grid state from Canvas rendering and pointer input:
+## Project Structure
 
 ```text
 src/
-├── algorithms/   # Pure pathfinding algorithms + priority queue / heuristics
-├── engine/       # requestAnimationFrame playback & animation controller
-├── mazes/        # Procedural maze and pattern generators
-├── state/        # 2D grid model and central application state
-├── styles/       # Base layout and toolbar styling
-└── ui/           # HiDPI Canvas renderer, pointer input, and toolbar controls
+├── algorithms/   # Pure pathfinding algorithms, Min-Heap, and heuristics
+├── engine/       # requestAnimationFrame animation controller
+├── i18n/         # English & French translations
+├── mazes/        # Procedural maze generators
+├── state/        # 2D grid model and reactive app state
+├── styles/       # Theme variables, toolbar, and layout CSS
+└── ui/           # HiDPI Canvas renderer, pointer input, and toolbar
 ```
 
-## Local Development
+## Run Locally
 
 ```bash
-# Install dependencies
 npm install
-
-# Start the development server
 npm run dev
+```
 
-# Build for production
+Build and preview for production:
+
+```bash
 npm run build
-
-# Preview the production build
 npm run preview
 ```
+
+## Deployment
+
+Automatically built and deployed to **GitHub Pages** on every push to `main` via GitHub Actions.
