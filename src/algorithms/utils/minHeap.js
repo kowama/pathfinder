@@ -19,6 +19,10 @@ export class MinHeap {
     this.#bubbleUp(this.#items.length - 1);
   }
 
+  peek() {
+    return this.#items.length > 0 ? this.#items[0] : null;
+  }
+
   pop() {
     if (this.#items.length === 0) return null;
 

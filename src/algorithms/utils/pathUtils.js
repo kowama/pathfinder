@@ -49,3 +49,38 @@ export function calculatePathCost(grid, path, { weighted = false } = {}) {
   }
   return cost;
 }
+/**
+ * Merges the forward parent chain (start -> meeting) and backward parent chain
+ * (meeting -> end) into a single ordered path.
+ */
+export function reconstructBidirectionalPath(
+  parentF,
+  parentB,
+  start,
+  end,
+  meetingIdx,
+  cols
+) {
+  if (meetingIdx === -1) return [];
+
+  const startIdx = toIndex(start.row, start.col, cols);
+  const endIdx = toIndex(end.row, end.col, cols);
+
+  const forwardPath = [];
+  let curr = meetingIdx;
+  while (curr !== -1) {
+    forwardPath.push(fromIndex(curr, cols));
+    if (curr === startIdx) break;
+    curr = parentF[curr];
+  }
+  forwardPath.reverse();
+
+  curr = parentB[meetingIdx];
+  while (curr !== -1) {
+    forwardPath.push(fromIndex(curr, cols));
+    if (curr === endIdx) break;
+    curr = parentB[curr];
+  }
+
+  return forwardPath;
+}

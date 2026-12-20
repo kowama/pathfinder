@@ -44,11 +44,22 @@ const TRANSLATIONS = {
       compute: 'Compute:',
       noPath: 'No path',
     },
+    algorithmGroups: {
+      weighted: 'Weighted',
+      unweighted: 'Unweighted',
+    },
     algorithms: {
       bfs: 'Breadth-First Search (BFS)',
+      'bidirectional-bfs': 'Bidirectional BFS',
       dijkstra: "Dijkstra's Algorithm",
+      'bidirectional-dijkstra': 'Bidirectional Dijkstra',
       astar: 'A* Search',
+      'bidirectional-astar': 'Bidirectional A*',
+      'weighted-astar': 'Weighted A*',
+      'bellman-ford': 'Bellman-Ford (SPFA)',
       greedy: 'Greedy Best-First',
+      'bidirectional-greedy': 'Bidirectional Greedy',
+      'beam-search': 'Beam Search',
       dfs: 'Depth-First Search (DFS)',
     },
     mazes: {
@@ -96,17 +107,29 @@ const TRANSLATIONS = {
       compute: 'Calcul :',
       noPath: 'Aucun chemin',
     },
+    algorithmGroups: {
+      weighted: 'Pondérés',
+      unweighted: 'Non pondérés',
+    },
     algorithms: {
       bfs: 'Parcours en largeur (BFS)',
+      'bidirectional-bfs': 'BFS bidirectionnel',
       dijkstra: 'Algorithme de Dijkstra',
+      'bidirectional-dijkstra': 'Dijkstra bidirectionnel',
       astar: 'Recherche A*',
+      'bidirectional-astar': 'A* bidirectionnel',
+      'weighted-astar': 'A* pondéré (Weighted A*)',
+      'bellman-ford': 'Bellman-Ford (SPFA)',
       greedy: 'Glouton (Best-First)',
+      'bidirectional-greedy': 'Glouton bidirectionnel',
+      'beam-search': 'Recherche en faisceau (Beam)',
       dfs: 'Parcours en profondeur (DFS)',
     },
     mazes: {
       'recursive-division': 'Division récursive',
       'random-noise': 'Bruit aléatoire',
     },
+
   },
 };
 

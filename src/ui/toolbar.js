@@ -102,15 +102,34 @@ export class Toolbar {
     const select = this.#els.algorithmSelect;
     select.innerHTML = '';
 
-    for (const algo of algorithms) {
-      const option = document.createElement('option');
-      option.value = algo.id;
-      option.textContent = this.#t(`algorithms.${algo.id}`, algo.name);
-      select.appendChild(option);
+    const groups = [
+      {
+        label: this.#t('algorithmGroups.weighted', 'Weighted'),
+        items: algorithms.filter((algo) => algo.weighted),
+      },
+      {
+        label: this.#t('algorithmGroups.unweighted', 'Unweighted'),
+        items: algorithms.filter((algo) => !algo.weighted),
+      },
+    ];
+
+    for (const group of groups) {
+      const optgroup = document.createElement('optgroup');
+      optgroup.label = group.label;
+
+      for (const algo of group.items) {
+        const option = document.createElement('option');
+        option.value = algo.id;
+        option.textContent = this.#t(`algorithms.${algo.id}`, algo.name);
+        optgroup.appendChild(option);
+      }
+
+      select.appendChild(optgroup);
     }
 
     select.value = this.#appState.algorithm;
   }
+
 
   #populateMazes() {
     const mazes = getMazeList();
