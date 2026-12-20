@@ -6,7 +6,124 @@
     <title>Pathfinder</title>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app" class="app">
+      <header class="toolbar">
+        <div class="toolbar__brand">
+          <span class="toolbar__logo" aria-hidden="true"></span>
+          <h1 class="toolbar__title">Pathfinder</h1>
+        </div>
+
+        <div class="toolbar__controls">
+          <label class="control">
+            <span class="control__label">Algorithm</span>
+            <select id="algorithm-select" class="control__select">
+              <option value="bfs">Breadth-First Search (BFS)</option>
+              <option value="dijkstra">Dijkstra's Algorithm</option>
+              <option value="astar">A* Search</option>
+              <option value="greedy">Greedy Best-First</option>
+              <option value="dfs">Depth-First Search (DFS)</option>
+            </select>
+          </label>
+
+          <label class="control">
+            <span class="control__label">Maze</span>
+            <select id="maze-select" class="control__select">
+              <option value="">Select Maze…</option>
+              <option value="recursive-division">Recursive Division</option>
+              <option value="random-noise">Random Noise</option>
+            </select>
+          </label>
+
+          <div class="control">
+            <span class="control__label">Draw</span>
+            <div class="tool-toggle" role="group" aria-label="Drawing tool">
+              <button
+                type="button"
+                class="tool-toggle__btn is-active"
+                data-tool="wall"
+              >
+                Wall
+              </button>
+              <button
+                type="button"
+                class="tool-toggle__btn"
+                data-tool="weight"
+              >
+                Weight
+              </button>
+            </div>
+          </div>
+
+          <label class="control">
+            <span class="control__label">Speed</span>
+            <select id="speed-select" class="control__select">
+              <option value="fast">Fast</option>
+              <option value="medium" selected>Medium</option>
+              <option value="slow">Slow</option>
+              <option value="instant">Instant</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="toolbar__actions">
+          <button id="btn-visualize" type="button" class="btn btn--primary">
+            Visualize
+          </button>
+          <button id="btn-clear-path" type="button" class="btn btn--secondary">
+            Clear Path
+          </button>
+          <button id="btn-clear-board" type="button" class="btn btn--secondary">
+            Clear Board
+          </button>
+        </div>
+      </header>
+
+      <section class="info-bar" aria-label="Legend and run statistics">
+        <ul class="legend">
+          <li class="legend__item">
+            <span class="legend__swatch legend__swatch--start"></span>
+            Start
+          </li>
+          <li class="legend__item">
+            <span class="legend__swatch legend__swatch--end"></span>
+            End
+          </li>
+          <li class="legend__item">
+            <span class="legend__swatch legend__swatch--wall"></span>
+            Wall
+          </li>
+          <li class="legend__item">
+            <span class="legend__swatch legend__swatch--weight"></span>
+            Weight
+          </li>
+          <li class="legend__item">
+            <span class="legend__swatch legend__swatch--visited"></span>
+            Visited
+          </li>
+          <li class="legend__item">
+            <span class="legend__swatch legend__swatch--path"></span>
+            Shortest Path
+          </li>
+        </ul>
+
+        <div class="stats" aria-live="polite">
+          <span class="stats__item">
+            Visited: <strong id="stat-visited">0</strong>
+          </span>
+          <span class="stats__item">
+            Path Cost: <strong id="stat-length">0</strong>
+          </span>
+          <span class="stats__item">
+            Compute: <strong id="stat-time">0.0 ms</strong>
+          </span>
+        </div>
+      </section>
+
+      <main id="canvas-container" class="canvas-container">
+        <canvas id="grid-canvas" aria-label="Interactive pathfinding grid"></canvas>
+      </main>
+    </div>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
